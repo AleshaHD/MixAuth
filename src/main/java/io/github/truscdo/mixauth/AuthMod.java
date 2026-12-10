@@ -1,7 +1,7 @@
 package io.github.truscdo.mixauth;
 
 import io.github.truscdo.mixauth.cache.AuthStore;
-import io.github.truscdo.mixauth.command.AuthCommandRegistry;
+import io.github.truscdo.mixauth.command.CommandEventCompat;
 import io.github.truscdo.mixauth.compat.ModConfigCompat;
 import io.github.truscdo.mixauth.db.DatabaseSupport;
 import io.github.truscdo.mixauth.offline.OfflineAuthSessionService;
@@ -31,7 +31,7 @@ public final class AuthMod {
         bus.addListener(AuthServerEvents::onRegisterCommands);
         bus.addListener(AuthServerEvents::onPlayerLoggedIn);
         OfflineAuthSessionService.registerEventHandlers(bus);
-        bus.addListener(AuthCommandRegistry::onCommand);
+        CommandEventCompat.registerTrailingSpaceNormalizer(bus);
         bus.addListener((ServerAboutToStartEvent event) -> {
             syncLoggingSettings();
             int blacklistCount = PasswordBlacklistLoader.init();

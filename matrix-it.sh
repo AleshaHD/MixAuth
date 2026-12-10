@@ -201,8 +201,16 @@ resolve_jdk25() {
 MATCHED=0
 
 it() {
-  local mc="$1" neo="$2" pmc="$3" pmap="$4" mrange="$5" java_ver="$6"
+  local mc="$1" neo="$2" pmc="$3" pmap="$4" mrange="$5" java_ver="$6" it_flag="${7:-true}"
   if [[ -n "$ONLY" && "$ONLY" != "$mc" ]]; then return 0; fi
+  if [[ "$it_flag" == "false" ]]; then
+    if [[ -n "$ONLY" ]]; then
+      echo "[ERROR] MC ${mc} 在 version-matrix.txt 中标记暂不运行 integrationTest（it=false）" >&2
+      exit 1
+    fi
+    echo "[SKIP]  MC ${mc} (version-matrix.txt 标记暂不运行 integrationTest)"
+    return 0
+  fi
   MATCHED=1
 
   # 按 version-matrix.txt 的 java 列切换 Gradle 守护进程 JDK（25 需 JDK25_HOME；其余优先 JDK21_HOME，其次初始 JAVA_HOME）。
@@ -244,10 +252,15 @@ run_parallel() {
   export LCT_SERVER_CPUS="${LCT_SERVER_CPUS:-2}"
 
   local versions=()
-  local mc neo pmc pmap mrange java_ver
-  while IFS='|' read -r mc neo pmc pmap mrange java_ver || [[ -n "$mc" ]]; do
+  local mc neo pmc pmap mrange java_ver it_flag
+  while IFS='|' read -r mc neo pmc pmap mrange java_ver it_flag || [[ -n "$mc" ]]; do
     mc="${mc%$'\r'}"
+    it_flag="${it_flag%$'\r'}"
     [[ "$mc" == \#* || -z "$mc" ]] && continue
+    if [[ "$it_flag" == "false" ]]; then
+      echo "[SKIP]  MC ${mc} (version-matrix.txt 标记暂不运行 integrationTest)"
+      continue
+    fi
     versions+=("$mc")
   done < version-matrix.txt
 
@@ -400,16 +413,17 @@ if [[ -z "$ONLY" && $JOBS -gt 1 ]]; then
   exit 0
 fi
 
-# 版本矩阵单一数据源：version-matrix.txt（mc|neo|parchmentMc|parchmentMap|mcRange|java）
-while IFS='|' read -r mc neo pmc pmap mrange java_ver || [[ -n "$mc" ]]; do
+# 版本矩阵单一数据源：version-matrix.txt（mc|neo|parchmentMc|parchmentMap|mcRange|java|it）
+while IFS='|' read -r mc neo pmc pmap mrange java_ver it_flag || [[ -n "$mc" ]]; do
   mc="${mc%$'\r'}"
   neo="${neo%$'\r'}"
   pmc="${pmc%$'\r'}"
   pmap="${pmap%$'\r'}"
   mrange="${mrange%$'\r'}"
   java_ver="${java_ver%$'\r'}"
+  it_flag="${it_flag%$'\r'}"
   [[ "$mc" == \#* || -z "$mc" ]] && continue
-  it "$mc" "$neo" "$pmc" "$pmap" "$mrange" "$java_ver"
+  it "$mc" "$neo" "$pmc" "$pmap" "$mrange" "$java_ver" "$it_flag"
 done < version-matrix.txt
 
 if [[ -n "$ONLY" && "$MATCHED" -eq 0 ]]; then

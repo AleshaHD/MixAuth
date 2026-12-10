@@ -98,12 +98,16 @@ jobs:
           set -euo pipefail
           {
             echo "**Supported Minecraft / NeoForge versions** (each JAR targets its specific Minecraft version):"
-            while IFS='|' read -r mc neo pmc pmap mc_range java_ver || [[ -n "${mc:-}" ]]; do
+            while IFS='|' read -r mc neo pmc pmap mc_range java_ver _it_flag || [[ -n "${mc:-}" ]]; do
               mc="${mc%$'\r'}"
               neo="${neo%$'\r'}"
               java_ver="${java_ver%$'\r'}"
               [[ -z "$mc" || "$mc" == \#* ]] && continue
-              printf -- '- Minecraft `%s` · NeoForge `%s+` · Java %s+\n' "$mc" "$neo" "$java_ver"
+              if [[ "$neo" == *-beta* ]]; then
+                printf -- '- Minecraft `%s` · NeoForge `%s only` · Java %s+\n' "$mc" "$neo" "$java_ver"
+              else
+                printf -- '- Minecraft `%s` · NeoForge `%s+` · Java %s+\n' "$mc" "$neo" "$java_ver"
+              fi
             done < version-matrix.txt
             echo ""
             cat RELEASE_NOTES.md

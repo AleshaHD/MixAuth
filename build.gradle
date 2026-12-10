@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.147'
+    id 'net.neoforged.moddev' version '2.0.150'
     id 'idea'
 }
 
@@ -49,11 +49,12 @@ sourceSets.main.resources {
     exclude 'src/generated/**/.cache'
 }
 
-def modernMinecraftVersions = ['26.1.2', '26.2', '26.3'].contains(project.minecraft_version)
-def modernProfileAndPermissionVersions = ['1.21.11', '26.1.2', '26.2', '26.3']
+def modernMinecraftVersions = ['26.1.2', '26.2', '26.3', '26.4'].contains(project.minecraft_version)
+def modernProfileAndPermissionVersions = ['1.21.11', '26.1.2', '26.2', '26.3', '26.4']
         .contains(project.minecraft_version)
-def mergedEntityInteractVersions = ['26.2', '26.3'].contains(project.minecraft_version)
-def renamedLocalConfigVersions = ['26.3'].contains(project.minecraft_version)
+def mergedEntityInteractVersions = ['26.2', '26.3', '26.4'].contains(project.minecraft_version)
+def renamedLocalConfigVersions = ['26.3', '26.4'].contains(project.minecraft_version)
+def modernCommandAndCryptoVersions = ['26.4'].contains(project.minecraft_version)
 
 // 承载解包后的 testframework 的源集（见 neoForge.mods 块注释）
 sourceSets {
@@ -98,6 +99,30 @@ if (project.minecraft_version == '1.21.1') {
         sourceSets.main.java.exclude { element ->
             element.name == 'ModConfigCompat.java'
                     && element.file.absolutePath.replace('\\', '/').contains('/src/main/java/')
+        }
+    }
+    if (modernCommandAndCryptoVersions) {
+        // 26.4 起：登录加密切换为 X25519 ECDH + HKDF（SessionKeyExchange/SessionKeys），
+        // 命令树拆分为 ParseBox/SuggestionBox（严格校验权限谓词/参数类型/补全器），
+        // 且 NeoForge 26.4.0.4-beta 的 CommandEvent 暂不暴露 CommandSourceStack。
+        sourceSets.main.java.srcDir 'src/neo-26.4/java'
+        sourceSets.main.java.exclude { element ->
+            def normalizedPath = element.file.absolutePath.replace('\\', '/')
+            if (element.name == 'PermissionCompat.java') {
+                return normalizedPath.contains('/src/main/java/')
+                        || normalizedPath.contains('/src/neo-1.21.11/java/')
+            }
+            return (element.name == 'StringArgumentCompat.java'
+                    || element.name == 'SuggestionCompat.java'
+                    || element.name == 'CommandEventCompat.java'
+                    || element.name == 'ServerLoginPacketListenerImplMixin.java'
+                    || element.name == 'HandshakeCryptoCompat.java')
+                    && normalizedPath.contains('/src/main/java/')
+        }
+        sourceSets.main.resources.srcDir 'src/neo-26.4/resources'
+        sourceSets.main.resources.exclude { element ->
+            element.name == 'mixauth.mixins.json'
+                    && element.file.absolutePath.replace('\\', '/').contains('/src/main/resources/')
         }
     }
 }
@@ -271,11 +296,7 @@ def mcplVersions = [
         '26.2'   : '26.2',
         '26.3'   : '26.3-4',
 ]
-def mcplVersion = mcplVersions[project.minecraft_version as String]
-if (mcplVersion == null) {
-    throw new GradleException(
-            "No MCProtocolLib mapping defined for minecraft_version=${project.minecraft_version}")
-}
+def mcplVersion = mcplVersions[mcVersion]
 def legacyMcplSession = project.minecraft_version == '1.21.1'
 
 sourceSets {
@@ -292,10 +313,21 @@ sourceSets {
 
 dependencies {
     integrationTestImplementation 'org.junit.jupiter:junit-jupiter:5.11.0'
-    integrationTestImplementation "org.geysermc.mcprotocollib:protocol:${mcplVersion}"
+    if (mcplVersion != null) {
+        integrationTestImplementation "org.geysermc.mcprotocollib:protocol:${mcplVersion}"
+    }
     integrationTestRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     // 全部 7 个 MCProtocolLib 版本均依赖 slf4j-api:2.0.9，slf4j-simple 版本与之对齐
     integrationTestRuntimeOnly 'org.slf4j:slf4j-simple:2.0.9'
+}
+
+tasks.named('compileIntegrationTestJava').configure {
+    doFirst {
+        if (mcplVersion == null) {
+            throw new GradleException(
+                    "No MCProtocolLib mapping defined for minecraft_version=${mcVersion}")
+        }
+    }
 }
 
 def integrationTest = tasks.register('integrationTest', Test) {
@@ -307,6 +339,12 @@ def integrationTest = tasks.register('integrationTest', Test) {
     // test class started a nested Gradle build from @BeforeAll, which also risked
     // deleting the integration-test classes while the worker JVM was still using them.
     dependsOn 'prepareServerRun', 'classes', 'createServerLaunchScript'
+    doFirst {
+        if (mcplVersion == null) {
+            throw new GradleException(
+                    "No MCProtocolLib mapping defined for minecraft_version=${mcVersion}")
+        }
+    }
     def lctLayer = (project.findProperty('lct.layer') ?: System.getenv('LCT_LAYER') ?: 'all') as String
     useJUnitPlatform {
         if (lctLayer == 'all') {

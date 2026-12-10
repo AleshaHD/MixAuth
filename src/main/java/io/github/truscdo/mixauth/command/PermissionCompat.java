@@ -2,6 +2,8 @@ package io.github.truscdo.mixauth.command;
 
 import net.minecraft.commands.CommandSourceStack;
 
+import java.util.function.Predicate;
+
 /**
  * 版本无关的权限检查适配器（主目录基础版，覆盖 1.21.0 / 1.21.1 ~ 1.21.10）。
  *
@@ -20,5 +22,12 @@ final class PermissionCompat {
      */
     static boolean isAdmin(CommandSourceStack source) {
         return source.hasPermission(3);
+    }
+
+    /**
+     * 返回命令节点使用的管理员权限谓词。
+     */
+    static Predicate<CommandSourceStack> requireAdmin() {
+        return PermissionCompat::isAdmin;
     }
 }

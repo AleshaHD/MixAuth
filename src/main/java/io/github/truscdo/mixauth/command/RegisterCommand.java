@@ -1,7 +1,6 @@
 package io.github.truscdo.mixauth.command;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.truscdo.mixauth.LogUtil;
 import io.github.truscdo.mixauth.compat.ProfileCompat;
@@ -24,10 +23,10 @@ public final class RegisterCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> builder() {
         return Commands.literal("register")
                 .executes(context -> execute(context.getSource(), ""))
-                .then(Commands.argument("passwords", StringArgumentType.greedyString())
+                .then(Commands.argument("passwords", StringArgumentCompat.greedyString())
                         .executes(context -> execute(
                                 context.getSource(),
-                                StringArgumentType.getString(context, "passwords"))));
+                                StringArgumentCompat.getString(context, "passwords"))));
     }
 
     /**

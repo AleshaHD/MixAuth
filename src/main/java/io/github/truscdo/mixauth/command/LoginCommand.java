@@ -1,7 +1,6 @@
 package io.github.truscdo.mixauth.command;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.truscdo.mixauth.AuthServerConfig;
 import io.github.truscdo.mixauth.LogUtil;
@@ -25,10 +24,10 @@ public final class LoginCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> builder() {
         return Commands.literal("login")
                 .executes(context -> execute(context.getSource(), ""))
-                .then(Commands.argument("password", StringArgumentType.greedyString())
+                .then(Commands.argument("password", StringArgumentCompat.greedyString())
                         .executes(context -> execute(
                                 context.getSource(),
-                                StringArgumentType.getString(context, "password"))));
+                                StringArgumentCompat.getString(context, "password"))));
     }
 
     private static int execute(CommandSourceStack source, String rawPassword) {

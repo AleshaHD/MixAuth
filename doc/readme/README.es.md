@@ -23,6 +23,7 @@ Cada archivo JAR está orientado a su versión específica de Minecraft.
 | `26.1.2` | `26.1.2.71+` | `25+` |
 | `26.2` | `26.2.0.57+` | `25+` |
 | `26.3` | `26.3.0.76+` | `25+` |
+| `26.4` | `26.4.0.4-beta only` | `25+` |
 
 ## Características
 

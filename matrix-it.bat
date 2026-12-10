@@ -129,8 +129,8 @@ if %JOBS% GTR 1 goto :run_parallel
 :run_serial
 set "MATCHED=0"
 set "EXIT_CODE=0"
-for /f "usebackq eol=# tokens=1-6 delims=|" %%a in ("%~dp0version-matrix.txt") do (
-  call :it %%a %%b %%c %%d "%%e" %%f
+for /f "usebackq eol=# tokens=1-7 delims=|" %%a in ("%~dp0version-matrix.txt") do (
+  call :it %%a %%b %%c %%d "%%e" %%f %%g
   if errorlevel 1 (
     set "EXIT_CODE=!errorlevel!"
     goto :abort
@@ -157,11 +157,15 @@ if defined MOCK_PORT (
 )
 if not defined LCT_SERVER_CPUS set "LCT_SERVER_CPUS=2"
 set "VERSIONS="
-for /f "usebackq eol=# tokens=1-6 delims=|" %%a in ("%~dp0version-matrix.txt") do (
-  if defined VERSIONS (
-    set "VERSIONS=!VERSIONS!,%%a"
+for /f "usebackq eol=# tokens=1-7 delims=|" %%a in ("%~dp0version-matrix.txt") do (
+  if /i "%%g"=="false" (
+    echo [SKIP]  MC %%a（version-matrix.txt 标记暂不运行 integrationTest）
   ) else (
-    set "VERSIONS=%%a"
+    if defined VERSIONS (
+      set "VERSIONS=!VERSIONS!,%%a"
+    ) else (
+      set "VERSIONS=%%a"
+    )
   )
 )
 if not defined VERSIONS (
@@ -222,6 +226,14 @@ exit /b !EXIT_CODE!
 
 :it
   if not "%ONLY%"=="" if not "%ONLY%"=="%~1" goto :eof
+  if /i "%~7"=="false" (
+    if not "%ONLY%"=="" (
+      echo [ERROR] MC %~1 在 version-matrix.txt 中标记暂不运行 integrationTest（it=false）
+      exit /b 1
+    )
+    echo [SKIP]  MC %~1（version-matrix.txt 标记暂不运行 integrationTest）
+    goto :eof
+  )
   set "MATCHED=1"
 
   if "%~6"=="25" (

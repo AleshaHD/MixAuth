@@ -1,16 +1,17 @@
 package io.github.truscdo.mixauth.offline;
 
 import io.github.truscdo.mixauth.AuthLogger;
+import io.github.truscdo.mixauth.command.CommandEventCompat;
 import io.github.truscdo.mixauth.compat.ProfileCompat;
 import io.github.truscdo.mixauth.AuthServerConfig;
 import io.github.truscdo.mixauth.LogUtil;
 import io.github.truscdo.mixauth.localization.AuthTranslations;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.GameType;
-import net.neoforged.neoforge.event.CommandEvent;
 import net.neoforged.neoforge.event.ItemStackedOnOtherEvent;
 import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
@@ -43,7 +44,7 @@ public final class OfflineAuthSessionService {
     public static void registerEventHandlers(IEventBus bus) {
         bus.addListener(OfflineAuthSessionService::onPlayerLoggedOut);
         bus.addListener(OfflineAuthSessionService::onServerTick);
-        bus.addListener(OfflineAuthSessionService::onCommand);
+        CommandEventCompat.registerOfflineCommandGuard(bus);
         bus.addListener(OfflineAuthSessionService::onServerChat);
         bus.addListener(OfflineAuthSessionService::onAttackEntity);
         // 右键实体特定部位（interactAt，如剪羊毛/挤奶）拦截：26.2 起事件移除，
@@ -154,23 +155,26 @@ public final class OfflineAuthSessionService {
         PENDING_OFFLINE_AUTHS.keySet().removeIf(uuid -> !onlinePlayers.contains(uuid));
     }
 
-    public static void onCommand(CommandEvent event) {
-        if (!(event.getParseResults().getContext().getSource().getEntity() instanceof ServerPlayer player)) {
-            return;
+    /**
+     * 检查并拦截未完成离线认证玩家的非白名单命令；命中拦截时向玩家提示并返 {@code true}。
+     */
+    public static boolean shouldCancelPendingCommand(CommandSourceStack source, String rawCommand) {
+        if (source == null || !(source.getEntity() instanceof ServerPlayer player)) {
+            return false;
         }
 
         PendingOfflineAuth pendingOfflineAuth = PendingActionGuard.guard(player);
         if (pendingOfflineAuth == null) {
-            return;
+            return false;
         }
 
-        String commandName = extractCommandName(event.getParseResults().getReader().getString());
+        String commandName = extractCommandName(rawCommand);
         if (ALLOWED_PENDING_COMMANDS.contains(commandName)) {
-            return;
+            return false;
         }
 
-        event.setCanceled(true);
         PendingActionGuard.deny(player, pendingOfflineAuth, "auth.error.only_register_or_login_commands");
+        return true;
     }
 
     public static void onServerChat(ServerChatEvent event) {

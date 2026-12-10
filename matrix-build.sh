@@ -116,7 +116,7 @@ chmod +x gradlew
 expected_count=0
 built_count=0
 
-while IFS='|' read -r mc neo pmc pmap mc_range java_ver || [[ -n "${mc:-}" ]]; do
+while IFS='|' read -r mc neo pmc pmap mc_range java_ver _it_flag || [[ -n "${mc:-}" ]]; do
   mc="${mc%$'\r'}"
   neo="${neo%$'\r'}"
   pmc="${pmc%$'\r'}"

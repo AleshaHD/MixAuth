@@ -145,4 +145,30 @@ class AuthCommandRegistryTest {
                     "same-name foreign nodes must not match for '" + input + "'");
         }
     }
+
+    @Test
+    void matchesAllAuthCommandNodeNamesWhenRootUnavailable() {
+        CommandDispatcher<Object> d = authLikeDispatcher();
+        for (String input : new String[] {
+                "login ", "login  ", "register ", "register  ",
+                "auth changepassword ", "auth changepassword  ",
+                "auth setpassword ", "auth setpassword  ", "auth setpassword Steve ",
+                "auth remove ", "auth remove Steve ",
+                "auth whitelist ", "auth whitelist add ", "auth whitelist add ONLINE ",
+                "auth whitelist add ONLINE Steve ",
+                "auth whitelist remove ", "auth whitelist remove OFFLINE ",
+                "auth whitelist remove OFFLINE Steve ",
+                "auth whitelist list ", "auth whitelist list  " }) {
+            assertTrue(AuthCommandRegistry.isAuthTrailingSpaceTargetByNames(nodes(d, input)),
+                    "expected name-chain trailing-space target for '" + input + "'");
+        }
+
+        for (String nonTarget : new String[] {
+                "other changepassword ", "auth ", "auth  " }) {
+            assertFalse(AuthCommandRegistry.isAuthTrailingSpaceTargetByNames(nodes(d, nonTarget)),
+                    "expected NOT a name-chain target for '" + nonTarget + "'");
+        }
+        assertFalse(AuthCommandRegistry.isAuthTrailingSpaceTargetByNames(List.of()));
+        assertFalse(AuthCommandRegistry.isAuthTrailingSpaceTargetByNames(null));
+    }
 }

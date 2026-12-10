@@ -3,6 +3,8 @@ package io.github.truscdo.mixauth.command;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.permissions.Permissions;
 
+import java.util.function.Predicate;
+
 /**
  * 1.21.11 版本特定实现：权限系统重构为三层对象模型
  * （{@code Permission} / {@code PermissionSet} / {@code PermissionCheck}），
@@ -24,5 +26,12 @@ final class PermissionCompat {
      */
     static boolean isAdmin(CommandSourceStack source) {
         return source.permissions().hasPermission(Permissions.COMMANDS_ADMIN);
+    }
+
+    /**
+     * 返回命令节点使用的管理员权限谓词。
+     */
+    static Predicate<CommandSourceStack> requireAdmin() {
+        return PermissionCompat::isAdmin;
     }
 }

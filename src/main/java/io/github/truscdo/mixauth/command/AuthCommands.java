@@ -1,7 +1,6 @@
 package io.github.truscdo.mixauth.command;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.truscdo.mixauth.KnownPlayerService;
 import io.github.truscdo.mixauth.compat.ProfileCompat;
@@ -24,32 +23,32 @@ public final class AuthCommands {
         return Commands.literal("auth")
                 .then(Commands.literal("changepassword")
                         .executes(context -> changeOwnOfflinePassword(context.getSource(), ""))
-                        .then(Commands.argument("passwords", StringArgumentType.greedyString())
+                        .then(Commands.argument("passwords", StringArgumentCompat.greedyString())
                                 .executes(context -> changeOwnOfflinePassword(
                                         context.getSource(),
-                                        StringArgumentType.getString(context, "passwords")))))
+                                        StringArgumentCompat.getString(context, "passwords")))))
                 .then(Commands.literal("setpassword")
-                        .requires(PermissionCompat::isAdmin)
+                        .requires(PermissionCompat.requireAdmin())
                         .executes(context -> CommandSupport.sendUsage(
                                 context.getSource(), "auth.error.usage.setpassword"))
-                        .then(Commands.argument("target", StringArgumentType.string())
+                        .then(Commands.argument("target", StringArgumentCompat.string())
                                 .suggests(PlayerTargetResolver.KNOWN_PLAYERS)
                                 .executes(context -> CommandSupport.sendUsage(
                                         context.getSource(), "auth.error.usage.setpassword"))
-                                .then(Commands.argument("passwords", StringArgumentType.greedyString())
+                                .then(Commands.argument("passwords", StringArgumentCompat.greedyString())
                                         .executes(context -> setOfflinePassword(
                                                 context.getSource(),
-                                                StringArgumentType.getString(context, "target"),
-                                                StringArgumentType.getString(context, "passwords"))))))
+                                                StringArgumentCompat.getString(context, "target"),
+                                                StringArgumentCompat.getString(context, "passwords"))))))
                 .then(Commands.literal("remove")
-                        .requires(PermissionCompat::isAdmin)
+                        .requires(PermissionCompat.requireAdmin())
                         .executes(context -> CommandSupport.sendUsage(
                                 context.getSource(), "auth.error.usage.remove"))
-                        .then(Commands.argument("target", StringArgumentType.string())
+                        .then(Commands.argument("target", StringArgumentCompat.string())
                                 .suggests(PlayerTargetResolver.KNOWN_PLAYERS)
                                 .executes(context -> removePlayer(
                                         context.getSource(),
-                                        StringArgumentType.getString(context, "target")))))
+                                        StringArgumentCompat.getString(context, "target")))))
                 .then(AuthWhitelistCommand.builder());
     }
 

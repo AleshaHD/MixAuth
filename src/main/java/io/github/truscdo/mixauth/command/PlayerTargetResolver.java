@@ -20,25 +20,27 @@ import java.util.UUID;
 public final class PlayerTargetResolver {
     private static final int SUGGESTION_LIMIT = 20;
 
-    public static final SuggestionProvider<CommandSourceStack> KNOWN_PLAYERS = (context, builder) -> {
-        String queryLower = extractSuggestionPrefix(builder.getRemaining());
-        if (queryLower == null) {
-            return Suggestions.empty();
-        }
-        List<KnownPlayerDao.KnownPlayerEntry> entries = KnownPlayerService.findKnownPlayersByPrefix(queryLower,
-                SUGGESTION_LIMIT);
-        if (entries == null || entries.isEmpty()) {
-            return Suggestions.empty();
-        }
-        for (var entry : entries) {
-            String suggested = formatSuggestedTarget(entry, queryLower);
-            if (suggested != null) {
-                Component tooltipComponent = Component.literal(entry.username() + " (" + entry.playerUuid() + ")");
-                builder.suggest(suggested, tooltipComponent);
-            }
-        }
-        return builder.buildFuture();
-    };
+    public static final SuggestionProvider<CommandSourceStack> KNOWN_PLAYERS = SuggestionCompat.serverOnly(
+            (server, context, builder) -> {
+                String queryLower = extractSuggestionPrefix(builder.getRemaining());
+                if (queryLower == null) {
+                    return Suggestions.empty();
+                }
+                List<KnownPlayerDao.KnownPlayerEntry> entries = KnownPlayerService.findKnownPlayersByPrefix(queryLower,
+                        SUGGESTION_LIMIT);
+                if (entries == null || entries.isEmpty()) {
+                    return Suggestions.empty();
+                }
+                for (var entry : entries) {
+                    String suggested = formatSuggestedTarget(entry, queryLower);
+                    if (suggested != null) {
+                        Component tooltipComponent = Component
+                                .literal(entry.username() + " (" + entry.playerUuid() + ")");
+                        builder.suggest(suggested, tooltipComponent);
+                    }
+                }
+                return builder.buildFuture();
+            });
 
     private PlayerTargetResolver() {
     }

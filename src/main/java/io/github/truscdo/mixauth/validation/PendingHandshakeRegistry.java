@@ -6,7 +6,6 @@ import net.minecraft.network.Connection;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
-import java.security.KeyPair;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,10 +20,9 @@ public final class PendingHandshakeRegistry {
     private PendingHandshakeRegistry() {
     }
 
-    public static void put(Connection connection, String username, UUID profileId, KeyPair keyPair,
-            byte[] challenge, String serverId) {
+    public static void put(Connection connection, String username, UUID profileId, Object cryptoState) {
         PENDING.put(connectionKey(connection), new PendingHandshake(
-                username, profileId, keyPair, challenge, serverId, System.currentTimeMillis()));
+                username, profileId, cryptoState, System.currentTimeMillis()));
     }
 
     public static PendingHandshake get(Connection connection) {
@@ -61,9 +59,7 @@ public final class PendingHandshakeRegistry {
     public record PendingHandshake(
             String username,
             UUID profileId,
-            KeyPair keyPair,
-            byte[] challenge,
-            String serverId,
+            Object cryptoState,
             long createdAt) {
     }
 }
