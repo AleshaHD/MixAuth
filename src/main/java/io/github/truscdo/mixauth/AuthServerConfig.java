@@ -182,7 +182,7 @@ public final class AuthServerConfig {
                     .comment("Passwordless offline login window, in hours, for the same offline identity UUID and IP.")
                     .defineInRange("trusted_login_window_hours", 24L, 0L, 30L * 24L);
             trustedLoginWindowHoursEnabled = builder
-                    .comment("Enabled passwordless offline login window, in hours, for the same offline identity UUID and IP.")
+                    .comment("Enabled passwordless offline login window, in hours, for the same offline identity UUID and IP.", "Allowed Values: true, false")
                     .define("trusted_login_window_hours_enabled", true);
             
             
@@ -190,7 +190,7 @@ public final class AuthServerConfig {
                     .comment("Passwordless offline login window, in minutes, for the same offline identity UUID and IP.")
                     .defineInRange("trusted_login_window_minutes", 0L, 0L, 30L * 24L * 60L);
             trustedLoginWindowMinutesEnabled = builder
-                    .comment("Enabled passwordless offline login window, in minutes, for the same offline identity UUID and IP.")
+                    .comment("Enabled passwordless offline login window, in minutes, for the same offline identity UUID and IP.", "Allowed Values: true, false")
                     .define("trusted_login_window_minutes_enabled", false);
 
             
@@ -198,7 +198,7 @@ public final class AuthServerConfig {
                     .comment("Passwordless offline login window, in seconds, for the same offline identity UUID and IP.")
                     .defineInRange("trusted_login_window_seconds", 0L, 0L, 30L * 24L * 60L * 60L);
             trustedLoginWindowSecondsEnabled = builder
-                    .comment("Enabled passwordless offline login window, in seconds, for the same offline identity UUID and IP.")
+                    .comment("Enabled passwordless offline login window, in seconds, for the same offline identity UUID and IP.", "Allowed Values: true, false")
                     .define("trusted_login_window_seconds_enabled", false);
 
             
