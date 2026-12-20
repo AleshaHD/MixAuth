@@ -191,7 +191,7 @@ public final class AuthServerConfig {
                     .defineInRange("trusted_login_window_minutes", 0L, 0L, 30L * 24L * 60L);
             trustedLoginWindowMinutesEnabled = builder
                     .comment("Enabled passwordless offline login window, in minutes, for the same offline identity UUID and IP.")
-                    .define("trusted_login_window_minutes_enabled", true);
+                    .define("trusted_login_window_minutes_enabled", false);
 
             
             trustedLoginWindowSeconds = builder
@@ -199,7 +199,7 @@ public final class AuthServerConfig {
                     .defineInRange("trusted_login_window_seconds", 0L, 0L, 30L * 24L * 60L * 60L);
             trustedLoginWindowSecondsEnabled = builder
                     .comment("Enabled passwordless offline login window, in seconds, for the same offline identity UUID and IP.")
-                    .define("trusted_login_window_seconds_enabled", true);
+                    .define("trusted_login_window_seconds_enabled", false);
 
             
             loginTimeoutMinutes = builder
