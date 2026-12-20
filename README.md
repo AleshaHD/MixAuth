@@ -136,7 +136,12 @@ audit_login = true
 | `database.path` | Base path for the H2 database. Relative paths are resolved against the server root directory. The default creates `mixauth/mixauth.mv.db`. |
 | `offline_login.max_login_attempts` | Maximum number of incorrect password attempts allowed each time a player is awaiting login. |
 | `offline_login.temporary_block_minutes` | Duration of the temporary ban imposed when the maximum number of incorrect password attempts is reached. |
-| `offline_login.trusted_login_window_hours` | Passwordless login window for the same UUID and IP address. |
+| `offline_login.trusted_login_window_hours` | Passwordless login window for the same UUID and IP address in hours. |
+| `offline_login.trusted_login_window_hours_enabled` | Enabled passwordless login window for the same UUID and IP address in hours. |
+| `offline_login.trusted_login_window_minutes` | Passwordless login window for the same UUID and IP address in minutes. |
+| `offline_login.trusted_login_window_minutes_enabled` | Enabled passwordless login window for the same UUID and IP address in minutes. |
+| `offline_login.trusted_login_window_seconds` | Passwordless login window for the same UUID and IP address in seconds. |
+| `offline_login.trusted_login_window_seconds_enabled` | Enabled passwordless login window for the same UUID and IP address in seconds. |
 | `offline_login.login_timeout_minutes` | Time limit for a registered offline player to log in while awaiting authentication. |
 | `offline_login.prompt_interval_seconds` | Interval between repeated registration or login prompts while awaiting authentication. |
 | `offline_login.bcrypt_cost` | BCrypt cost factor used to hash offline passwords. |
