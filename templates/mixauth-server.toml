@@ -9,9 +9,27 @@ max_login_attempts = 3
 #Temporary block duration, in minutes, after too many failed password attempts.
 #Range: 1 ~ 10080
 temporary_block_minutes = 5
+#Block of passwordless offline login window
+#---start_block---
 #Passwordless offline login window, in hours, for the same offline identity UUID and IP.
 #Range: 0 ~ 720
 trusted_login_window_hours = 24
+#Enabled passwordless offline login window, in hours, for the same offline identity UUID and IP.
+#Allowed Values: true, false
+trusted_login_window_hours_enabled = true
+#Passwordless offline login window, in minutes, for the same offline identity UUID and IP.
+#Range: 0 ~ 43200
+trusted_login_window_minutes = 1440
+#Enabled passwordless offline login window, in minutes, for the same offline identity UUID and IP.
+#Allowed Values: true, false
+trusted_login_window_minutes_enabled = true
+#Passwordless offline login window, in seconds, for the same offline identity UUID and IP.
+#Range: 0 ~ 2 592 000
+trusted_login_window_seconds = 86400
+#Enabled passwordless offline login window, in seconds, for the same offline identity UUID and IP.
+#Allowed Values: true, false
+trusted_login_window_seconds_enabled = true
+#---end_block---
 #How long an already-registered offline player can stay pending before being disconnected.
 #Range: 1 ~ 1440
 login_timeout_minutes = 1
