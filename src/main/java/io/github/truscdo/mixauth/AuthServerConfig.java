@@ -181,23 +181,26 @@ public final class AuthServerConfig {
             trustedLoginWindowHours = builder
                     .comment("Passwordless offline login window, in hours, for the same offline identity UUID and IP.")
                     .defineInRange("trusted_login_window_hours", 24L, 0L, 30L * 24L);
+            trustedLoginWindowHoursEnabled = builder
+                    .comment("Enabled passwordless offline login window, in hours, for the same offline identity UUID and IP.")
+                    .define("trusted_login_window_hours_enabled", true);
+            
+            
             trustedLoginWindowMinutes = builder
                     .comment("Passwordless offline login window, in minutes, for the same offline identity UUID and IP.")
                     .defineInRange("trusted_login_window_minutes", 0L, 0L, 30L * 24L * 60L);
+            trustedLoginWindowMinutesEnabled = builder
+                    .comment("Enabled passwordless offline login window, in minutes, for the same offline identity UUID and IP.")
+                    .define("trusted_login_window_minutes_enabled", true);
+
+            
             trustedLoginWindowSeconds = builder
                     .comment("Passwordless offline login window, in seconds, for the same offline identity UUID and IP.")
-                    .defineInRange("trusted_login_window_seconds", 0L, 0L, 30L * 30L * 24L * 60L * 60L);
-            
-            // Trusted login window enabled block of code
-            trustedLoginWindowHoursEnabled = builder
-                    .comment("Checking enabled hours or not")
-                    .define("trusted_login_window_hours_enabled", true);
-            trustedLoginWindowMinutesEnabled = builder
-                    .comment("Checking enabled minutes or not")
-                    .define("trusted_login_window_minutes_enabled", true);
+                    .defineInRange("trusted_login_window_seconds", 0L, 0L, 30L * 24L * 60L * 60L);
             trustedLoginWindowSecondsEnabled = builder
-                    .comment("Checking enabled seconds or not")
+                    .comment("Enabled passwordless offline login window, in seconds, for the same offline identity UUID and IP.")
                     .define("trusted_login_window_seconds_enabled", true);
+
             
             loginTimeoutMinutes = builder
                     .comment(
