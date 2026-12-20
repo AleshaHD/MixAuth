@@ -34,8 +34,20 @@ public final class AuthServerConfig {
         return VALUES.tempBlockMinutes.get() * MILLIS_PER_MINUTE;
     }
 
+    private static long trustedLoginWindowHoursMillis() {
+        return VALUES.trustedLoginWindowHoursEnabled.get() ? VALUES.trustedLoginWindowHours.get() * MILLIS_PER_HOUR : 0L;
+    }
+
+    private static long trustedLoginWindowMinutesMillis() {
+        return VALUES.trustedLoginWindowMinutesEnabled.get() ? VALUES.trustedLoginWindowMinutes.get() * MILLIS_PER_MINUTE : 0L;
+    }
+
+    private static long trustedLoginWindowSecondsMillis() {
+        return VALUES.trustedLoginWindowSecondsEnabled.get() ? VALUES.trustedLoginWindowSeconds.get() * MILLIS_PER_SECOND : 0L;
+    }
+    
     public static long trustedLoginWindowMillis() {
-        return VALUES.trustedLoginWindowHours.get() * MILLIS_PER_HOUR;
+        return trustedLoginWindowHoursMillis() + trustedLoginWindowMinutesMillis() + trustedLoginWindowSecondsMillis();
     }
 
     public static long loginTimeoutMillis() {
@@ -123,6 +135,11 @@ public final class AuthServerConfig {
         final ModConfigSpec.IntValue maxLoginAttempts;
         final ModConfigSpec.LongValue tempBlockMinutes;
         final ModConfigSpec.LongValue trustedLoginWindowHours;
+        final ModConfigSpec.LongValue trustedLoginWindowMinutes;
+        final ModConfigSpec.LongValue trustedLoginWindowSeconds;
+        final ModConfigSpec.BooleanValue trustedLoginWindowHoursEnabled;
+        final ModConfigSpec.BooleanValue trustedLoginWindowMinutesEnabled;
+        final ModConfigSpec.BooleanValue trustedLoginWindowSecondsEnabled;
         final ModConfigSpec.LongValue loginTimeoutMinutes;
         final ModConfigSpec.LongValue promptIntervalSeconds;
         final ModConfigSpec.IntValue bcryptCost;
@@ -159,9 +176,29 @@ public final class AuthServerConfig {
             tempBlockMinutes = builder
                     .comment("Temporary block duration, in minutes, after too many failed password attempts.")
                     .defineInRange("temporary_block_minutes", 5L, 1L, 7L * 24L * 60L);
+            
+            // Trusted login window block of code
             trustedLoginWindowHours = builder
                     .comment("Passwordless offline login window, in hours, for the same offline identity UUID and IP.")
                     .defineInRange("trusted_login_window_hours", 24L, 0L, 30L * 24L);
+            trustedLoginWindowMinutes = builder
+                    .comment("Passwordless offline login window, in minutes, for the same offline identity UUID and IP.")
+                    .defineInRange("trusted_login_window_minutes", 0L, 0L, 30L * 24L * 60L);
+            trustedLoginWindowSeconds = builder
+                    .comment("Passwordless offline login window, in seconds, for the same offline identity UUID and IP.")
+                    .defineInRange("trusted_login_window_seconds", 0L, 0L, 30L * 30L * 24L * 60L * 60L);
+            
+            // Trusted login window enabled block of code
+            trustedLoginWindowHoursEnabled = builder
+                    .comment("Checking enabled hours or not")
+                    .define("trusted_login_window_hours_enabled", true);
+            trustedLoginWindowMinutesEnabled = builder
+                    .comment("Checking enabled minutes or not")
+                    .define("trusted_login_window_minutes_enabled", true);
+            trustedLoginWindowSecondsEnabled = builder
+                    .comment("Checking enabled seconds or not")
+                    .define("trusted_login_window_seconds_enabled", true);
+            
             loginTimeoutMinutes = builder
                     .comment(
                             "How long an already-registered offline player can stay pending before being disconnected.")
