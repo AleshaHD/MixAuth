@@ -1,4 +1,4 @@
-# Author of the original mod: [truscdo](https://github.com/truscdo/MixAuth)
+# Author of the original mod: [truscdo](https://github.com/truscdo)
 
 # MixAuth
 
