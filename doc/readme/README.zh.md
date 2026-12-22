@@ -2,6 +2,54 @@
 
 [English](../../README.md) | 简体中文 | [Español](README.es.md) | [Português (Brasil)](README.pt-br.md) | [Русский](README.ru.md)
 
+# 原模组作者: [truscdo](https://github.com/truscdo)
+
+## 修改和新增内容
+
+现在，可信登录时间窗口不仅可以使用小时（`trusted_login_window_hours`）进行配置，还可以使用分钟（`trusted_login_window_minutes`）和秒（`trusted_login_window_seconds`）进行配置。
+
+此前，时间值使用 Java 的 `long` 类型存储。`long` 是一种整数类型，不支持小数值。这意味着无法指定小时的小数部分，例如 `0.25`（15 分钟）。因此，只能使用整数小时，无法精确配置更短的时间间隔。
+
+为了能够更精确地配置时间，新增了用于设置分钟和秒的独立参数。此外，还新增了三个启用/禁用开关，用于控制哪些时间单位会参与计算（`trusted_login_window_hours_enabled`、`trusted_login_window_minutes_enabled`、`trusted_login_window_seconds_enabled`）。
+
+每个时间单位都可以独立启用或禁用。你可以只使用一种时间单位，也可以组合使用多种时间单位。如果启用了多个时间单位，它们的值将相加，以计算可信登录时间窗口的总时长。
+
+**示例：**
+
+**1. 仅使用秒：**
+```toml
+trusted_login_window_seconds_enabled = true
+trusted_login_window_seconds = 40
+```
+结果：**40 秒**
+
+**2. 组合使用分钟和秒：**
+```toml
+trusted_login_window_minutes_enabled = true
+trusted_login_window_minutes = 1
+
+trusted_login_window_seconds_enabled = true
+trusted_login_window_seconds = 30
+```
+结果：**1 分 30 秒**
+
+**3. 组合使用全部三种时间单位：**
+```toml
+trusted_login_window_hours_enabled = true
+trusted_login_window_hours = 1
+
+trusted_login_window_minutes_enabled = true
+trusted_login_window_minutes = 15
+
+trusted_login_window_seconds_enabled = true
+trusted_login_window_seconds = 30
+```
+结果：**1 小时 15 分 30 秒**
+
+计算可信登录时间窗口的总时长时，已禁用的时间单位将被忽略，无论为其设置了什么值。
+
+# 主要部分
+
 为 NeoForge 离线模式服务器提供认证登录能力。
 
 主要功能：
