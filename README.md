@@ -1,8 +1,54 @@
-# Author of the original mod: [truscdo](https://github.com/truscdo)
-
 # MixAuth
 
 English | [简体中文](doc/readme/README.zh.md) | [Español](doc/readme/README.es.md) | [Português (Brasil)](doc/readme/README.pt-br.md) | [Русский](doc/readme/README.ru.md)
+
+# Author of the original mod: [truscdo](https://github.com/truscdo)
+
+## What has been changed and added
+
+The trusted login window can now be configured not only in hours (`trusted_login_window_hours`), but also in minutes (`trusted_login_window_minutes`) and seconds (`trusted_login_window_seconds`).
+
+Previously, the time value was stored using `long` type, which is an integer type and does not support fractional values. This meant that you could not specify a fraction of an hour, such as `0.25` (15 minutes). Instead, you had to use whole hours, which made it impossible to configure shorter time intervals precisely.
+
+To provide more precise time configuration, separate settings for minutes and seconds have been added. Additionally, three enable/disable flags have been introduced to control which time units are included in the calculation (`trusted_login_window_hours_enabled`, `trusted_login_window_minutes_enabled`, `trusted_login_window_seconds_enabled`)
+
+Each time unit can be enabled or disabled independently. You can use just one unit or combine multiple units. When multiple units are enabled, their values are added together to calculate the total trusted login window.
+
+**Examples:**
+
+**1. Using seconds only:**
+```toml
+trusted_login_window_seconds_enabled = true
+trusted_login_window_seconds = 40
+```
+Result: **40 seconds**
+
+**2. Combining minutes and seconds:**
+```toml
+trusted_login_window_minutes_enabled = true
+trusted_login_window_minutes = 1
+
+trusted_login_window_seconds_enabled = true
+trusted_login_window_seconds = 30
+```
+Result: **1 minute and 30 seconds**
+
+**3. Combining all three units:**
+```toml
+trusted_login_window_hours_enabled = true
+trusted_login_window_hours = 1
+
+trusted_login_window_minutes_enabled = true
+trusted_login_window_minutes = 15
+
+trusted_login_window_seconds_enabled = true
+trusted_login_window_seconds = 30
+```
+Result: **1 hour, 15 minutes and 30 seconds**
+
+Disabled time units are ignored when calculating the total trusted login window, regardless of their configured values.
+
+## Main functions
 
 Adds login authentication to NeoForge servers running in offline mode.
 
