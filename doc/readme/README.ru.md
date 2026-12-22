@@ -2,6 +2,8 @@
 
 [English](../../README.md) | [简体中文](README.zh.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-br.md) | Русский
 
+# Автор оригинальной версии мода: [truscdo](https://github.com/truscdo)
+
 ## Что было изменено и добавлено
 
 Теперь доверенное окно входа можно настраивать не только в часах (`trusted_login_window_hours`), но и в минутах (`trusted_login_window_minutes`) и секундах (`trusted_login_window_seconds`).
