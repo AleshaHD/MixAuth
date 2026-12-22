@@ -2,6 +2,54 @@
 
 [English](../../README.md) | [简体中文](README.zh.md) | Español | [Português (Brasil)](README.pt-br.md) | [Русский](README.ru.md)
 
+# Autor del mod original: [truscdo](https://github.com/truscdo)
+
+## Qué se ha cambiado y añadido
+
+Ahora, la ventana de inicio de sesión de confianza se puede configurar no solo en horas (`trusted_login_window_hours`), sino también en minutos (`trusted_login_window_minutes`) y segundos (`trusted_login_window_seconds`).
+
+Anteriormente, el valor de tiempo se almacenaba utilizando el tipo `long` de Java, que es un tipo entero y no admite valores decimales. Esto significaba que no se podía especificar una fracción de hora, como `0.25` (15 minutos). En su lugar, había que utilizar horas enteras, lo que impedía configurar con precisión intervalos de tiempo más cortos.
+
+Para permitir una configuración del tiempo más precisa, se han añadido parámetros independientes para los minutos y los segundos. Además, se han incorporado tres indicadores de activación y desactivación para controlar qué unidades de tiempo se incluyen en el cálculo (`trusted_login_window_hours_enabled`, `trusted_login_window_minutes_enabled`, `trusted_login_window_seconds_enabled`).
+
+Cada unidad de tiempo se puede activar o desactivar de forma independiente. Puedes utilizar una sola unidad o combinar varias. Cuando hay varias unidades activadas, sus valores se suman para calcular la duración total de la ventana de inicio de sesión de confianza.
+
+**Ejemplos:**
+
+**1. Usar solo segundos:**
+```toml
+trusted_login_window_seconds_enabled = true
+trusted_login_window_seconds = 40
+```
+Resultado: **40 segundos**
+
+**2. Combinar minutos y segundos:**
+```toml
+trusted_login_window_minutes_enabled = true
+trusted_login_window_minutes = 1
+
+trusted_login_window_seconds_enabled = true
+trusted_login_window_seconds = 30
+```
+Resultado: **1 minuto y 30 segundos**
+
+**3. Combinar las tres unidades de tiempo:**
+```toml
+trusted_login_window_hours_enabled = true
+trusted_login_window_hours = 1
+
+trusted_login_window_minutes_enabled = true
+trusted_login_window_minutes = 15
+
+trusted_login_window_seconds_enabled = true
+trusted_login_window_seconds = 30
+```
+Resultado: **1 hora, 15 minutos y 30 segundos**
+
+Las unidades de tiempo desactivadas se ignoran al calcular la duración total de la ventana de inicio de sesión de confianza, independientemente de los valores que tengan configurados.
+
+# Sección principal
+
 Añade autenticación de inicio de sesión a los servidores de NeoForge que se ejecutan en modo sin conexión (offline).
 
 Características principales:
