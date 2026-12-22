@@ -2,6 +2,54 @@
 
 [English](../../README.md) | [简体中文](README.zh.md) | [Español](README.es.md) | Português (Brasil) | [Русский](README.ru.md)
 
+# Autor do mod original: [truscdo](https://github.com/truscdo)
+
+## O que foi alterado e adicionado
+
+Agora, a janela de login confiável pode ser configurada não apenas em horas (`trusted_login_window_hours`), mas também em minutos (`trusted_login_window_minutes`) e segundos (`trusted_login_window_seconds`).
+
+Anteriormente, o valor de tempo era armazenado usando o tipo `long` do Java, que é um tipo inteiro e não suporta valores fracionários. Isso significava que não era possível especificar uma fração de hora, como `0.25` (15 minutos). Em vez disso, era necessário utilizar horas inteiras, o que impedia a configuração precisa de intervalos de tempo menores.
+
+Para permitir uma configuração de tempo mais precisa, foram adicionados parâmetros separados para minutos e segundos. Além disso, foram introduzidos três indicadores de ativação e desativação para controlar quais unidades de tempo serão incluídas no cálculo (`trusted_login_window_hours_enabled`, `trusted_login_window_minutes_enabled`, `trusted_login_window_seconds_enabled`).
+
+Cada unidade de tempo pode ser ativada ou desativada independentemente das demais. Você pode utilizar apenas uma unidade ou combinar várias. Quando várias unidades estão ativadas, seus valores são somados para calcular a duração total da janela de login confiável.
+
+**Exemplos:**
+
+**1. Usando apenas segundos:**
+```toml
+trusted_login_window_seconds_enabled = true
+trusted_login_window_seconds = 40
+```
+Resultado: **40 segundos**
+
+**2. Combinando minutos e segundos:**
+```toml
+trusted_login_window_minutes_enabled = true
+trusted_login_window_minutes = 1
+
+trusted_login_window_seconds_enabled = true
+trusted_login_window_seconds = 30
+```
+Resultado: **1 minuto e 30 segundos**
+
+**3. Combinando as três unidades de tempo:**
+```toml
+trusted_login_window_hours_enabled = true
+trusted_login_window_hours = 1
+
+trusted_login_window_minutes_enabled = true
+trusted_login_window_minutes = 15
+
+trusted_login_window_seconds_enabled = true
+trusted_login_window_seconds = 30
+```
+Resultado: **1 hora, 15 minutos e 30 segundos**
+
+As unidades de tempo desativadas são ignoradas ao calcular a duração total da janela de login confiável, independentemente dos valores configurados para elas.
+
+# Seção principal
+
 Adiciona autenticação de login para servidores NeoForge executados em modo offline.
 
 Principais recursos:
