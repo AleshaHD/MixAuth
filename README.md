@@ -48,7 +48,7 @@ Result: **1 hour, 15 minutes and 30 seconds**
 
 Disabled time units are ignored when calculating the total trusted login window, regardless of their configured values.
 
-# Main functions
+# Main section
 
 Adds login authentication to NeoForge servers running in offline mode.
 
