@@ -2,7 +2,7 @@
 
 English | [简体中文](doc/readme/README.zh.md) | [Español](doc/readme/README.es.md) | [Português (Brasil)](doc/readme/README.pt-br.md) | [Русский](doc/readme/README.ru.md)
 
-# Author of the original mod: [truscdo](https://github.com/truscdo)
+# Author of the original mod: [truscdo](https://github.com/truscdo/MixAuth)
 
 ## What has been changed and added
 
