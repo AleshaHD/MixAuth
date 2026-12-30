@@ -2,7 +2,7 @@
 
 [English](../../README.md) | 简体中文 | [Español](README.es.md) | [Português (Brasil)](README.pt-br.md) | [Русский](README.ru.md)
 
-# 原模组作者: [truscdo](https://github.com/truscdo)
+# 原模组作者: [truscdo](https://github.com/truscdo/MixAuth)
 
 ## 修改和新增内容
 
