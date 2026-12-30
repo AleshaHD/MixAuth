@@ -2,7 +2,7 @@
 
 [English](../../README.md) | [简体中文](README.zh.md) | Español | [Português (Brasil)](README.pt-br.md) | [Русский](README.ru.md)
 
-# Autor del mod original: [truscdo](https://github.com/truscdo)
+# Autor del mod original: [truscdo](https://github.com/truscdo/MixAuth)
 
 ## Qué se ha cambiado y añadido
 
